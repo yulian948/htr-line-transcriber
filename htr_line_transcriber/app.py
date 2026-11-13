@@ -44,7 +44,7 @@ class Store:
         self.set = set_name
         self.lines = list(csv.DictReader(open(ROOT / "register" / f"lines_{set_name}.csv", encoding="utf-8")))
         self.drafts = {r["line_id"]: r for r in csv.DictReader(
-            open(ROOT / "transcription" / set_name / "drafts.tsv", encoding="utf-8"), delimiter="\t")}
+            open(paths.data_root() / "transcription" / set_name / "drafts.tsv", encoding="utf-8"), delimiter="\t")}
         self.path = ROOT / "transcription" / set_name / "lines.tsv"
         self.saved = {}
         if self.path.exists():
