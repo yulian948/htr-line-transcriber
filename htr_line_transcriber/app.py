@@ -58,8 +58,10 @@ class Store:
         return {"i": i, "n": len(self.lines), "line": ln, "saved": bool(s),
                 "diplomatic": s.get("diplomatic", d.get("draft_diplomatic", "")),
                 "normalized": s.get("normalized", d.get("draft_normalized", "")),
-                "flags": s.get("flags", "not_text" if ln["short"] == "1" and not d.get("draft_diplomatic") else ""),
-                "markup": s.get("markup", ""), "notes": s.get("notes", ""),
+                # вичитана чернетка (крок 10.0) може мати позначки й примітки — підставляємо, доки рядок не збережено
+                "flags": s.get("flags", d.get("draft_flags") or (
+                    "not_text" if ln["short"] == "1" and not d.get("draft_diplomatic") else "")),
+                "markup": s.get("markup", ""), "notes": s.get("notes", d.get("draft_notes", "")),
                 "seconds": float(s.get("seconds") or 0), "done": len(self.saved)}
 
     def save(self, rec):
