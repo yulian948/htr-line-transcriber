@@ -96,35 +96,63 @@ def context_jpeg(ln, height=520):
 
 PAGE = """<!doctype html><html lang="uk"><head><meta charset="utf-8"><title>Транскрипція</title>
 <style>
-body{font-family:system-ui,sans-serif;margin:16px;max-width:1500px;background:#fafaf7;color:#222}
-#line{max-width:100%;border:1px solid #bbb;background:#fff}
-#ctxwrap{position:relative;display:inline-block;margin-top:8px}#ctx{max-width:100%;border:1px solid #ddd}
-#box{position:absolute;border:2px solid #d22;pointer-events:none}
-input[type=text]{width:100%;font-size:22px;padding:6px;font-family:Georgia,serif;box-sizing:border-box}
-label.f{margin-right:14px;white-space:nowrap}.row{margin:10px 0}.pal button{font-size:20px;margin:2px;min-width:40px}
-#warn{color:#b00;font-weight:600}#bar{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-.saved{color:#080}.small{color:#666;font-size:13px}button.main{font-size:16px;padding:6px 14px}
+:root{--bg:#f4f2ed;--card:#fff;--ink:#1d2127;--muted:#69707a;--line:#dcd8cf;--acc:#2c5a85;--acc2:#e8eff6;--ok:#2e7d4f;--bad:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+#bar{position:sticky;top:0;z-index:5;display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding:10px 22px;
+ background:var(--card);border-bottom:1px solid var(--line)}
+#bar .app{font-weight:650;letter-spacing:.2px}#bar .set{color:var(--muted)}
+#prog{flex:0 0 160px;height:6px;background:var(--acc2);border-radius:3px;overflow:hidden}#prog i{display:block;height:100%;background:var(--acc)}
+.chip{font-size:13px;padding:2px 9px;border-radius:999px;background:var(--acc2);color:var(--acc)}.chip.saved{background:#e3f1e8;color:var(--ok)}
+#timerbox{margin-left:auto;font-variant-numeric:tabular-nums}.small{color:var(--muted);font-size:12.5px}
+main{max-width:1500px;margin:18px auto;padding:0 22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.card h3{margin:0 0 8px;font-size:12.5px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--muted)}
+.card h3 span{text-transform:none;letter-spacing:0;font-weight:400}
+#line{display:block;max-width:100%;border-radius:4px}
+input[type=text]{width:100%;font:22px/1.35 Georgia,"Times New Roman",serif;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:#fffdf8}
+input[type=text]:focus{outline:2px solid var(--acc);outline-offset:-1px;background:#fff}
+.layer+.layer{margin-top:12px}
+.pal{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px}
+.pal button{font:18px Georgia,serif;min-width:36px;padding:2px 8px;border:1px solid var(--line);border-radius:5px;background:#fff;cursor:pointer}
+.pal button:hover{background:var(--acc2)}
+#warn{color:var(--bad);font-weight:600;font-size:13px;min-height:1em;margin-top:4px}
+#flags{display:flex;flex-wrap:wrap;gap:6px}
+label.f{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;cursor:pointer;font-size:13.5px;user-select:none}
+label.f:has(input:checked){background:var(--acc2);border-color:var(--acc);color:var(--acc)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.two input[type=text]{font-size:17px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btns button{font-size:15px;padding:8px 14px;border-radius:6px;border:1px solid var(--line);background:#fff;cursor:pointer}
+.btns button.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+#ctxwrap{position:relative;display:inline-block}#ctx{max-width:100%;border-radius:4px;display:block}
+#box{position:absolute;border:2px solid #d23b2f;border-radius:3px;pointer-events:none}
 </style></head><body>
-<div id="bar"><b id="pos"></b><span id="state"></span><span>⏱ <b id="timer">0</b> с</span>
-<span class="small">Ctrl+Enter — зберегти й далі; Alt+←/→ — без збереження</span></div>
-<div class="row"><img id="line"></div>
-<div class="row"><b>Дипломатичний шар</b> (як написано: ы, ъ, и на місці і…)
+<div id="bar"><span class="app">Транскрипція рядків</span><span class="set">набір «__SET__»</span>
+<b id="pos"></b><div id="prog"><i></i></div><span id="state"></span>
+<span class="small">Ctrl+Enter — зберегти й далі · Alt+←/→ — без збереження</span>
+<span id="timerbox">⏱ <b id="timer">0</b> с</span></div>
+<main>
+<div class="card"><h3>Рядок <span id="lid"></span></h3><img id="line"></div>
+<div class="card">
+<div class="layer"><h3>Дипломатичний шар <span>— як написано: ы, ъ, и на місці і, злиті написання</span></h3>
 <input type="text" id="dip"><div class="pal" id="pal"></div><div id="warn"></div></div>
-<div class="row"><b>Нормалізований шар</b> (ті самі слова, сучасний правопис)<input type="text" id="norm"></div>
-<div class="row" id="flags"></div>
-<div class="row"><b>Розмітка правок</b> <span class="small">[[закреслене]] {вписане} ⟨?⟩</span><input type="text" id="markup"></div>
-<div class="row"><b>Примітки</b><input type="text" id="notes"></div>
-<div class="row"><button class="main" onclick="go(-1,false)">← Назад</button>
-<button class="main" onclick="go(1,true)"><b>Зберегти й далі →</b></button>
-<button class="main" onclick="go(0,true)">Зберегти</button>
-<button class="main" onclick="nextTodo()">До першого незбереженого</button></div>
-<div id="ctxwrap"><img id="ctx"><div id="box"></div></div>
+<div class="layer"><h3>Нормалізований шар <span>— ті самі слова, сучасний правопис і поділ на слова</span></h3><input type="text" id="norm"></div>
+</div>
+<div class="card"><h3>Позначки рядка</h3><div id="flags"></div></div>
+<div class="card two"><div><h3>Розмітка правок <span>[[закреслене]] {вписане} ⟨?⟩</span></h3><input type="text" id="markup"></div>
+<div><h3>Примітки</h3><input type="text" id="notes"></div></div>
+<div class="btns"><button onclick="go(-1,false)">← Назад</button>
+<button class="primary" onclick="go(1,true)">Зберегти й далі →</button>
+<button onclick="go(0,true)">Зберегти</button>
+<button onclick="nextTodo()">До першого незбереженого</button></div>
+<div class="card" style="margin-top:14px"><h3>Контекст сторінки</h3><div id="ctxwrap"><img id="ctx"><div id="box"></div></div></div>
+</main>
 <script>
 const FLAGS=__FLAGS__; const PAL="ы Ы ъ Ъ ѣ Ѣ ѳ ѵ ʼ — … « »".split(" ");
 let cur=null, t0=null, acc=0, i=0;
 function el(id){return document.getElementById(id)}
 el('pal').innerHTML=PAL.map(c=>`<button onclick="ins('${c}')">${c}</button>`).join('');
-el('flags').innerHTML='<b>Позначки:</b> '+FLAGS.map(([k,v])=>`<label class="f"><input type="checkbox" data-k="${k}"> ${v}</label>`).join('');
+el('flags').innerHTML=FLAGS.map(([k,v])=>`<label class="f"><input type="checkbox" data-k="${k}"> ${v}</label>`).join('');
 function ins(c){if(c==='«'||c==='»')c='"';const d=el('dip');const s=d.selectionStart,e=d.selectionEnd;d.value=d.value.slice(0,s)+c+d.value.slice(e);d.focus();d.selectionStart=d.selectionEnd=s+c.length;check()}
 function check(){fetch('/check?t='+encodeURIComponent(el('dip').value)).then(r=>r.json()).then(b=>{el('warn').textContent=b.length?('Недопустимі символи: '+b.join(' ')):''})}
 el('dip').addEventListener('input',check);
@@ -132,8 +160,9 @@ function tick(){el('timer').textContent=Math.round(acc+(t0?(Date.now()-t0)/1000:
 setInterval(tick,500);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&t0){acc+=(Date.now()-t0)/1000;t0=null}else if(!document.hidden&&!t0){t0=Date.now()}});
 async function load(k){const r=await fetch('/item?i='+k);cur=await r.json();i=cur.i;
- el('pos').textContent=`Рядок ${i+1} / ${cur.n}  (${cur.line.line_id})`;
- el('state').innerHTML=cur.saved?'<span class="saved">збережено</span>':'';el('state').innerHTML+=` · збережено всього: ${cur.done}`;
+ el('pos').textContent=`Рядок ${i+1} / ${cur.n}`;el('lid').textContent=cur.line.line_id;
+ el('prog').firstChild.style.width=(100*cur.done/cur.n)+'%';
+ el('state').innerHTML=(cur.saved?'<span class="chip saved">збережено</span> ':'<span class="chip">новий</span> ')+`<span class="small">збережено всього: ${cur.done}</span>`;
  el('line').src='/img/'+cur.line.line_id+'.jpg';el('dip').value=cur.diplomatic;el('norm').value=cur.normalized;
  el('markup').value=cur.markup;el('notes').value=cur.notes;
  const fl=cur.flags?cur.flags.split(','):[];document.querySelectorAll('#flags input').forEach(c=>c.checked=fl.includes(c.dataset.k));
@@ -149,7 +178,7 @@ async function go(d,doSave){if(doSave){await save()}const k=Math.min(Math.max(i+
 async function nextTodo(){const r=await fetch('/todo').then(r=>r.json());load(r.i)}
 document.addEventListener('keydown',e=>{if(e.ctrlKey&&e.key==='Enter'){e.preventDefault();go(1,true)}
  if(e.altKey&&e.key==='ArrowRight'){e.preventDefault();go(1,false)}if(e.altKey&&e.key==='ArrowLeft'){e.preventDefault();go(-1,false)}});
-nextTodo();
+if(/^#\d+$/.test(location.hash))load(+location.hash.slice(1)-1);else nextTodo();
 </script></body></html>"""
 
 
@@ -172,7 +201,8 @@ def make_handler(store):
             u = urlparse(self.path)
             q = {k: v[0] for k, v in parse_qs(u.query).items()}
             if u.path == "/":
-                self.send(200, PAGE.replace("__FLAGS__", json.dumps(FLAGS, ensure_ascii=False)).encode(),
+                self.send(200, PAGE.replace("__FLAGS__", json.dumps(FLAGS, ensure_ascii=False))
+                          .replace("__SET__", store.set).encode(),
                           "text/html; charset=utf-8")
             elif u.path == "/item":
                 self.js(store.item(int(q.get("i", 0))))
