@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+.DS_Store
+# фрагменти сканів kobzar.ua: лише для дослідження, не публікуються
+experiments/llm_proofreading/вхід/

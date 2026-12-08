@@ -1,30 +1,41 @@
-"""Інструмент транскрипції рядків (кроки 5.3, 10): локальний вебсервер без залежностей.
+"""Інструмент транскрипції рядків рукопису: локальний вебсервер (стандартна бібліотека Python + Pillow).
 
-    python -m transcription.app --set pilot        → http://127.0.0.1:8765
+    python -m htr_line_transcriber.app --register lines.csv --lines-dir lines/ --out transcription/lines.tsv
+        [--drafts drafts.tsv] [--scans-dir scans/] [--name назва] [--port 8765]   → http://127.0.0.1:8765
 
-Показує рядок (і контекст сторінки навколо нього), чернетки двох шарів, позначки з настанови
-(transcription/guide.md), палітру історичних літер, перевірку недопустимих символів і таймер
-(секунди на рядок; пауза, коли вкладка неактивна). Кожне «Зберегти» одразу атомарно пише
-transcription/<набір>/lines.tsv. Зображення беруться з SHTR_DATA (не публікуються).
+Показує зображення рядка і контекст сторінки навколо нього, чернетки двох шарів (дипломатичного й нормалізованого),
+позначки, палітру історичних літер, перевірку недопустимих символів і таймер (секунди на рядок; пауза, коли вкладка
+неактивна). Кожне «Зберегти» одразу атомарно переписує вихідний TSV. Формати вхідних файлів описано в README.
 """
 
 import argparse
 import csv
 import io
 import json
-import sys
+import os
 import time
 import unicodedata
+from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 from PIL import Image
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
-from shtr import paths  # noqa: E402
-from shtr.resume import atomic_path  # noqa: E402
+
+@contextmanager
+def atomic_path(path):
+    """Тимчасовий файл поруч із path; після успішного запису — os.replace на path."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f".{path.name}.tmp-{os.getpid()}-{time.monotonic_ns()}")
+    try:
+        yield tmp
+        os.replace(tmp, path)
+    finally:
+        if tmp.exists():
+            tmp.unlink()
+
 
 FIELDS = ["line_id", "diplomatic", "normalized", "flags", "markup", "notes", "seconds", "saved_at"]
 FLAGS = [("del", "закреслення"), ("ins", "вставка"), ("later", "інша рука / пізніша правка"),
@@ -40,12 +51,17 @@ def allowed(c):
 
 
 class Store:
-    def __init__(self, set_name):
-        self.set = set_name
-        self.lines = list(csv.DictReader(open(ROOT / "register" / f"lines_{set_name}.csv", encoding="utf-8")))
-        self.drafts = {r["line_id"]: r for r in csv.DictReader(
-            open(paths.data_root() / "transcription" / set_name / "drafts.tsv", encoding="utf-8"), delimiter="\t")}
-        self.path = ROOT / "transcription" / set_name / "lines.tsv"
+    def __init__(self, name, register, out, drafts=None, lines_dir=None, scans_dir=None,
+                 page_pattern="{slug}/{slug}_{idx:04d}.jpg"):
+        self.set = name
+        self.lines = list(csv.DictReader(open(register, encoding="utf-8")))
+        self.drafts = {}
+        if drafts and Path(drafts).exists():
+            self.drafts = {r["line_id"]: r for r in csv.DictReader(open(drafts, encoding="utf-8"), delimiter="\t")}
+        self.path = Path(out)
+        self.lines_dir = Path(lines_dir) if lines_dir else None
+        self.scans_dir = Path(scans_dir) if scans_dir else None
+        self.page_pattern = page_pattern
         self.saved = {}
         if self.path.exists():
             self.saved = {r["line_id"]: r for r in csv.DictReader(open(self.path, encoding="utf-8"), delimiter="\t")}
@@ -60,7 +76,7 @@ class Store:
                 "normalized": s.get("normalized", d.get("draft_normalized", "")),
                 # вичитана чернетка (крок 10.0) може мати позначки й примітки — підставляємо, доки рядок не збережено
                 "flags": s.get("flags", d.get("draft_flags") or (
-                    "not_text" if ln["short"] == "1" and not d.get("draft_diplomatic") else "")),
+                    "not_text" if ln.get("short") == "1" and not d.get("draft_diplomatic") else "")),
                 "markup": s.get("markup", ""), "notes": s.get("notes", d.get("draft_notes", "")),
                 "seconds": float(s.get("seconds") or 0), "done": len(self.saved)}
 
@@ -80,9 +96,9 @@ class Store:
         return [c for c in rec["diplomatic"] if not allowed(c)]
 
 
-def context_jpeg(ln, height=520):
+def context_jpeg(store, ln, height=520):
     """Фрагмент сторінки навколо рядка (по ~2 рядки вище й нижче), зменшений."""
-    im = Image.open(paths.scans_dir() / ln["slug"] / f"{ln['slug']}_{int(ln['idx']):04d}.jpg")
+    im = Image.open(store.scans_dir / store.page_pattern.format(slug=ln["slug"], idx=int(ln["idx"])))
     x0, y0, x1, y1 = (int(ln[k]) for k in ("x0", "y0", "x1", "y1"))
     h = y1 - y0
     box = (max(0, x0 - 2 * h), max(0, y0 - 2 * h), min(im.width, x1 + 2 * h), min(im.height, y1 + 2 * h))
@@ -145,7 +161,7 @@ label.f:has(input:checked){background:var(--acc2);border-color:var(--acc);color:
 <button class="primary" onclick="go(1,true)">Зберегти й далі →</button>
 <button onclick="go(0,true)">Зберегти</button>
 <button onclick="nextTodo()">До першого незбереженого</button></div>
-<div class="card" style="margin-top:14px"><h3>Контекст сторінки</h3><div id="ctxwrap"><img id="ctx"><div id="box"></div></div></div>
+<div class="card" id="ctxcard" style="margin-top:14px"><h3>Контекст сторінки</h3><div id="ctxwrap"><img id="ctx"><div id="box"></div></div></div>
 </main>
 <script>
 const FLAGS=__FLAGS__; const PAL="ы Ы ъ Ъ ѣ Ѣ ѳ ѵ ʼ — … « »".split(" ");
@@ -167,9 +183,10 @@ async function load(k){const r=await fetch('/item?i='+k);cur=await r.json();i=cu
  el('markup').value=cur.markup;el('notes').value=cur.notes;
  const fl=cur.flags?cur.flags.split(','):[];document.querySelectorAll('#flags input').forEach(c=>c.checked=fl.includes(c.dataset.k));
  acc=cur.seconds;t0=Date.now();check();
- const c=await fetch('/ctx?i='+i).then(r=>r.json());el('ctx').src='data:image/jpeg;base64,'+c.img;
- el('ctx').onload=()=>{const W=el('ctx').width,H=el('ctx').height,b=el('box').style;b.left=c.box[0]*W+'px';b.top=c.box[1]*H+'px';b.width=(c.box[2]-c.box[0])*W+'px';b.height=(c.box[3]-c.box[1])*H+'px'};
- el('dip').focus()}
+ el('dip').focus();
+ const r=await fetch('/ctx?i='+i);el('ctxcard').style.display=r.ok?'':'none';if(!r.ok)return;
+ const c=await r.json();el('ctx').src='data:image/jpeg;base64,'+c.img;
+ el('ctx').onload=()=>{const W=el('ctx').width,H=el('ctx').height,b=el('box').style;b.left=c.box[0]*W+'px';b.top=c.box[1]*H+'px';b.width=(c.box[2]-c.box[0])*W+'px';b.height=(c.box[3]-c.box[1])*H+'px'}}
 async function save(){const secs=acc+(t0?(Date.now()-t0)/1000:0);
  const flags=[...document.querySelectorAll('#flags input')].filter(c=>c.checked).map(c=>c.dataset.k).join(',');
  const rec={line_id:cur.line.line_id,diplomatic:el('dip').value,normalized:el('norm').value,flags,markup:el('markup').value,notes:el('notes').value,seconds:secs.toFixed(1)};
@@ -178,7 +195,7 @@ async function go(d,doSave){if(doSave){await save()}const k=Math.min(Math.max(i+
 async function nextTodo(){const r=await fetch('/todo').then(r=>r.json());load(r.i)}
 document.addEventListener('keydown',e=>{if(e.ctrlKey&&e.key==='Enter'){e.preventDefault();go(1,true)}
  if(e.altKey&&e.key==='ArrowRight'){e.preventDefault();go(1,false)}if(e.altKey&&e.key==='ArrowLeft'){e.preventDefault();go(-1,false)}});
-if(/^#\d+$/.test(location.hash))load(+location.hash.slice(1)-1);else nextTodo();
+if(/^#\\d+$/.test(location.hash))load(+location.hash.slice(1)-1);else nextTodo();
 </script></body></html>"""
 
 
@@ -211,12 +228,14 @@ def make_handler(store):
                 self.js({"i": i})
             elif u.path == "/ctx":
                 import base64
-                img, box = context_jpeg(store.lines[int(q["i"])])
+                if store.scans_dir is None:
+                    return self.send(404, b"", "text/plain")
+                img, box = context_jpeg(store, store.lines[int(q["i"])])
                 self.js({"img": base64.b64encode(img).decode(), "box": box})
             elif u.path == "/check":
                 self.js(sorted({c for c in q.get("t", "") if not allowed(c)}))
             elif u.path.startswith("/img/"):
-                p = paths.data_root() / "lines" / Path(u.path).name
+                p = store.lines_dir / Path(u.path).name
                 self.send(200, p.read_bytes(), "image/jpeg") if p.exists() else self.send(404, b"", "text/plain")
             else:
                 self.send(404, b"", "text/plain")
@@ -231,13 +250,20 @@ def make_handler(store):
 
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--set", default="pilot")
+    ap = argparse.ArgumentParser(description="Інструмент транскрипції рядків рукопису")
+    ap.add_argument("--register", required=True, help="CSV рядків: line_id, slug, idx, x0, y0, x1, y1 [, short]")
+    ap.add_argument("--lines-dir", required=True, help="тека із зображеннями рядків <line_id>.jpg")
+    ap.add_argument("--out", required=True, help="TSV, куди зберігаються транскрипції")
+    ap.add_argument("--drafts", help="TSV чернеток: line_id, draft_diplomatic, draft_normalized [, draft_flags, draft_notes]")
+    ap.add_argument("--scans-dir", help="тека зі сканами сторінок для показу контексту")
+    ap.add_argument("--page-pattern", default="{slug}/{slug}_{idx:04d}.jpg", help="шлях скану сторінки в --scans-dir")
+    ap.add_argument("--name", help="назва набору в заголовку (за замовчуванням — назва теки --out)")
     ap.add_argument("--port", type=int, default=8765)
     a = ap.parse_args()
-    store = Store(a.set)
+    store = Store(a.name or Path(a.out).resolve().parent.name, a.register, a.out, a.drafts, a.lines_dir,
+                  a.scans_dir, a.page_pattern)
     srv = ThreadingHTTPServer(("127.0.0.1", a.port), make_handler(store))
-    print(f"Транскрипція «{a.set}»: {len(store.lines)} рядків, збережено {len(store.saved)} → http://127.0.0.1:{a.port}")
+    print(f"Транскрипція «{store.set}»: {len(store.lines)} рядків, збережено {len(store.saved)} → http://127.0.0.1:{a.port}")
     srv.serve_forever()
 
 
