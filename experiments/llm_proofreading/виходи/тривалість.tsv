@@ -2,3 +2,7 @@ model	seconds	tool_uses	tokens
 sonnet	118.6	16	98487
 haiku	123.8	18	112192
 opus	470.1	39	138975
+sonnet_3	87.9	16	89571
+sonnet_2	188.7	16	103295
+opus_3	249.8	16	103208
+opus_2	646.6	87	199121
