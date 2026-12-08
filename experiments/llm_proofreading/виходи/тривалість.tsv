@@ -1,0 +1,4 @@
+model	seconds	tool_uses	tokens
+sonnet	118.6	16	98487
+haiku	123.8	18	112192
+opus	470.1	39	138975

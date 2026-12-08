@@ -1,0 +1,44 @@
+item	line_id	layer	choice	correct_text	note	saved_at
+0	mala_0253_l09	diplomatic	v1			2026-12-02T00:39:08
+1	mala_0329_l09	diplomatic	v2			2026-12-02T00:39:37
+2	mala_0317_l16	diplomatic	v2			2026-12-02T00:39:53
+3	bilsha_0131_l14	normalized	v2	Сыриточка, реченята		2026-12-02T00:40:20
+4	bilsha_0297_l16	diplomatic	v2			2026-12-02T00:40:25
+5	mala_0215_l13	diplomatic	v2			2026-12-02T00:40:31
+6	bilsha_0159_l08	normalized	v1			2026-12-02T00:41:06
+7	bilsha_0237_l15	diplomatic	v1			2026-12-02T00:41:28
+8	mala_0333_l05	diplomatic	v2			2026-12-02T00:41:41
+9	bilsha_0297_l16	normalized	v2			2026-12-02T00:41:54
+10	mala_0055_l14	diplomatic	v2			2026-12-02T00:42:21
+11	bilsha_0295_l05	normalized	v1			2026-12-02T00:42:33
+12	bilsha_0237_l15	normalized	v1			2026-12-02T00:42:40
+13	mala_0329_l09	normalized	v2			2026-12-02T00:43:07
+14	bilsha_0311_l17	diplomatic	v2			2026-12-02T00:43:41
+15	bilsha_0295_l03	diplomatic	v1			2026-12-02T00:44:06
+16	bilsha_0229_l14	normalized	v2			2026-12-02T00:44:23
+17	bilsha_0158_l16	normalized	v2			2026-12-02T00:44:46
+18	bilsha_0078_l07	normalized	v1			2026-12-02T00:44:59
+19	mala_0215_l13	normalized	v1			2026-12-02T00:45:11
+20	bilsha_0295_l15	normalized	v1			2026-12-02T00:45:25
+21	mala_0333_l05	normalized	v1			2026-12-02T00:45:41
+22	bilsha_0295_l15	diplomatic	v2			2026-12-02T00:45:56
+23	bilsha_0295_l05	diplomatic	v2			2026-12-02T00:46:09
+24	bilsha_0158_l20	normalized	neither	Ходім брати: не згинете		2026-12-02T00:47:08
+25	mala_0333_l20	normalized	v2		У частково поза прямокутником	2026-12-02T00:48:28
+26	mala_0317_l16	normalized	v1			2026-12-02T00:49:26
+27	bilsha_0224_l27	normalized	v2			2026-12-02T00:51:05
+28	bilsha_0131_l14	diplomatic	v2			2026-12-02T00:51:44
+29	bilsha_0224_l27	diplomatic	v2			2026-12-02T00:52:03
+30	mala_0216_l03	normalized	v1			2026-12-02T00:52:53
+31	bilsha_0158_l20	diplomatic	neither	Ходимъ браты: незгинете		2026-12-02T00:53:18
+32	mala_0333_l20	diplomatic	neither	У Быхови въ славнимъ Мисти	У частково поза прямокутником	2026-12-02T00:54:03
+33	mala_0329_l17	normalized	v1			2026-12-02T00:54:43
+34	bilsha_0295_l03	normalized	v2			2026-12-02T00:55:22
+35	bilsha_0297_l04	normalized	v1			2026-12-02T00:55:57
+36	bilsha_0297_l04	diplomatic	v2			2026-12-02T00:55:59
+37	bilsha_0142_l04	diplomatic	v1			2026-12-02T00:56:21
+38	mala_0055_l14	normalized	v1			2026-12-02T00:56:38
+39	mala_0253_l09	normalized	v1			2026-12-02T00:56:47
+40	mala_0216_l14	diplomatic	v2			2026-12-02T00:57:09
+41	bilsha_0224_l05	diplomatic	v1			2026-12-02T00:57:29
+42	bilsha_0229_l20	diplomatic	v2			2026-12-02T00:57:40
