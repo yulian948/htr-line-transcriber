@@ -184,8 +184,8 @@ async function load(k){const r=await fetch('/item?i='+k);cur=await r.json();i=cu
  const fl=cur.flags?cur.flags.split(','):[];document.querySelectorAll('#flags input').forEach(c=>c.checked=fl.includes(c.dataset.k));
  acc=cur.seconds;t0=Date.now();check();
  el('dip').focus();
- const r=await fetch('/ctx?i='+i);el('ctxcard').style.display=r.ok?'':'none';if(!r.ok)return;
- const c=await r.json();el('ctx').src='data:image/jpeg;base64,'+c.img;
+ const rc=await fetch('/ctx?i='+i);el('ctxcard').style.display=rc.ok?'':'none';if(!rc.ok)return;
+ const c=await rc.json();el('ctx').src='data:image/jpeg;base64,'+c.img;
  el('ctx').onload=()=>{const W=el('ctx').width,H=el('ctx').height,b=el('box').style;b.left=c.box[0]*W+'px';b.top=c.box[1]*H+'px';b.width=(c.box[2]-c.box[0])*W+'px';b.height=(c.box[3]-c.box[1])*H+'px'}}
 async function save(){const secs=acc+(t0?(Date.now()-t0)/1000:0);
  const flags=[...document.querySelectorAll('#flags input')].filter(c=>c.checked).map(c=>c.dataset.k).join(',');
