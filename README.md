@@ -1,5 +1,6 @@
 # htr-line-transcriber
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25330694.svg)](https://doi.org/10.5281/zenodo.25330694)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org/)
 [![Dependencies: Pillow](https://img.shields.io/badge/dependencies-Pillow-lightgrey.svg)](requirements.txt)
@@ -83,3 +84,10 @@ python -m htr_line_transcriber.app --register lines.csv --lines-dir lines/ --out
 ## Ліцензія
 
 Код поширюється за ліцензією MIT (див. [LICENSE](LICENSE)).
+
+## Як цитувати
+
+Baranetskyi, Yu., & Kunanets, N. (2026). *htr-line-transcriber: a local web tool for two-layer line transcription
+of manuscripts* (Version 1.0.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25330694
+
+DOI 10.5281/zenodo.25330694 завжди веде на останню версію. Метадані для цитування є також у [CITATION.cff](CITATION.cff).
