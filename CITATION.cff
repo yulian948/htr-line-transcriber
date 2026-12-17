@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "htr-line-transcriber: a local web tool for two-layer line transcription of manuscripts"
+type: software
+version: 1.0.0
+date-released: 2026-12-17
+license: MIT
+repository-code: "https://github.com/yulian948/htr-line-transcriber"
+abstract: >-
+  A local web tool for line-by-line two-layer (diplomatic and normalized)
+  transcription of historical manuscripts, built to prepare ground truth for
+  handwritten text recognition (HTR). It shows the line image with its page
+  context, pre-fills drafts of both layers, offers a palette of historical
+  Cyrillic letters with validation of disallowed characters, line-level flags,
+  and a per-line timer. The repository also contains the timing data, the blind
+  adjudication and the LLM proofreading experiments for the transcription of
+  Taras Shevchenko's autographs.
+keywords:
+  - handwritten text recognition
+  - ground truth
+  - diplomatic transcription
+  - historical manuscripts
+  - Ukrainian
+  - digital textual scholarship
+authors:
+  - family-names: Baranetskyi
+    given-names: Yulian
+    orcid: "https://orcid.org/0009-0008-5545-0865"
+    affiliation: "Lviv Polytechnic National University"
+  - family-names: Kunanets
+    given-names: Nataliia
+    orcid: "https://orcid.org/0000-0003-3007-2462"
+    affiliation: "Lviv Polytechnic National University"
